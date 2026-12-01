@@ -48,7 +48,10 @@ function App() {
             )
 
             if (!response.ok) {
-              throw new Error(`Animal API request failed (${response.status}).`)
+              const errorData = await response.json()
+              throw new Error(
+                errorData.error || `Animal API request failed (${response.status}).`,
+              )
             }
 
             const data = await response.json()
