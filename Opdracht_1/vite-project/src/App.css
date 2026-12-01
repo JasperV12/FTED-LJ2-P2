@@ -108,6 +108,26 @@ main {
   font-weight: normal;
 }
 
+.animal-section {
+  padding: 20px 0 30px;
+}
+
+.animal-section > h2 {
+  font-weight: normal;
+}
+
+.animal-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+
+.category h3 {
+  margin: 0 0 6px;
+  font-size: 1rem;
+  font-weight: normal;
+}
+
 .category p {
   margin: 0;
   font-size: 0.9rem;
@@ -177,6 +197,10 @@ main {
   .categories {
     grid-template-columns: repeat(2, 1fr);
   }
+
+  .animal-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
 }
 
 @media (max-width: 600px) {
@@ -203,6 +227,11 @@ main {
 
   .categories {
     padding: 30px 0;
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+
+  .animal-grid {
     grid-template-columns: 1fr;
     gap: 14px;
   }

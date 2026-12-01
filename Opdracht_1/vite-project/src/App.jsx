@@ -1,9 +1,23 @@
 import { useEffect, useState } from 'react'
 import './App.css'
 
+const gardenAnimals = [
+  'rabbit',
+  'squirrel',
+  'hedgehog',
+  'robin',
+  'sparrow',
+  'frog',
+  'butterfly',
+  'bee',
+]
+
 function App() {
+  const apiKey = import.meta.env.VITE_API_NINJAS_KEY
   const [categories, setCategories] = useState([])
+  const [animals, setAnimals] = useState([])
   const [error, setError] = useState('')
+  const [animalError, setAnimalError] = useState('')
   const [menuOpen, setMenuOpen] = useState(false)
 
   useEffect(() => {
@@ -15,6 +29,64 @@ function App() {
       .then(setCategories)
       .catch((loadError) => setError(loadError.message))
   }, [])
+
+  useEffect(() => {
+    if (!apiKey) return
+
+    const controller = new AbortController()
+
+    async function fetchAnimals() {
+      try {
+        const results = await Promise.all(
+          gardenAnimals.map(async (name) => {
+            const response = await fetch(
+              `https://api.api-ninjas.com/v1/animals?name=${encodeURIComponent(name)}`,
+              {
+                headers: { 'X-Api-Key': apiKey },
+                signal: controller.signal,
+              },
+            )
+
+            if (!response.ok) {
+              throw new Error(`Animal API request failed (${response.status}).`)
+            }
+
+            const data = await response.json()
+
+            if (!Array.isArray(data) || data.length === 0) {
+              throw new Error(`No animal found for "${name}".`)
+            }
+
+            return data
+          }),
+        )
+
+        const uniqueAnimals = []
+        results.forEach((matches) => {
+          const animal = matches.find(
+            (match) =>
+              !uniqueAnimals.some(
+                (existing) => existing.name.toLowerCase() === match.name.toLowerCase(),
+              ),
+          )
+          if (animal) uniqueAnimals.push(animal)
+        })
+
+        if (uniqueAnimals.length < 8) {
+          throw new Error('The API did not return eight different animals.')
+        }
+
+        setAnimals(uniqueAnimals)
+      } catch (loadError) {
+        if (loadError.name !== 'AbortError') {
+          setAnimalError(loadError.message)
+        }
+      }
+    }
+
+    fetchAnimals()
+    return () => controller.abort()
+  }, [apiKey])
 
   return (
     <div id="top">
@@ -67,6 +139,26 @@ function App() {
                 <p>{category.description}</p>
               </article>
             ))
+          )}
+        </section>
+
+        <section className="animal-section" id="animals">
+          <h2>Animals in the Garden</h2>
+          {animalError ? (
+            <p>{animalError}</p>
+          ) : !apiKey ? (
+            <p>Add your API key to .env.local to load garden animals.</p>
+          ) : animals.length === 0 ? (
+            <p>Loading animals...</p>
+          ) : (
+            <div className="animal-grid">
+              {animals.map((animal) => (
+                <article className="category" key={animal.name}>
+                  <h3>{animal.name}</h3>
+                  <p>{animal.characteristics?.habitat || 'Garden visitor'}</p>
+                </article>
+              ))}
+            </div>
           )}
         </section>
 
