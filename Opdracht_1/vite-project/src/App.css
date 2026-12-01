@@ -149,6 +149,10 @@ main {
   font-weight: normal;
 }
 
+.shop address {
+  font-style: normal;
+}
+
 .footer {
   padding: 0 0 20px;
   display: flex;

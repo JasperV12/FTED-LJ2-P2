@@ -100,10 +100,16 @@ function App() {
           type="button"
           onClick={() => setMenuOpen(!menuOpen)}
           aria-label="Toggle navigation"
+          aria-expanded={menuOpen}
+          aria-controls="site-navigation"
         >
-          ☰
+          <span aria-hidden="true">☰</span>
         </button>
-        <nav className={menuOpen ? 'navigation open' : 'navigation'}>
+        <nav
+          id="site-navigation"
+          className={menuOpen ? 'navigation open' : 'navigation'}
+          aria-label="Main navigation"
+        >
           <a href="#top">Home</a>
           <a href="#categories">Roses</a>
           <a href="#categories">Bouquets</a>
@@ -114,9 +120,9 @@ function App() {
       </header>
 
       <main>
-        <section className="hero">
+        <section className="hero" aria-labelledby="hero-title">
           <div>
-            <h1>Fresh Flowers, Thoughtfully Arranged</h1>
+            <h1 id="hero-title">Fresh Flowers, Thoughtfully Arranged</h1>
             <p>
               Seasonal blooms crafted for everyday moments and meaningful
               occasions. Sourced responsibly and arranged with care.
@@ -132,9 +138,13 @@ function App() {
           </div>
         </section>
 
-        <section className="categories" id="categories">
+        <section
+          className="categories"
+          id="categories"
+          aria-label="Flower categories"
+        >
           {error ? (
-            <p>{error}</p>
+            <p role="alert">{error}</p>
           ) : (
             categories.map((category) => (
               <article className="category" key={category.id}>
@@ -145,14 +155,18 @@ function App() {
           )}
         </section>
 
-        <section className="animal-section" id="animals">
-          <h2>Animals in the Garden</h2>
+        <section
+          className="animal-section"
+          id="animals"
+          aria-labelledby="animals-title"
+        >
+          <h2 id="animals-title">Animals in the Garden</h2>
           {animalError ? (
-            <p>{animalError}</p>
+            <p role="alert">{animalError}</p>
           ) : !apiKey ? (
-            <p>Add your API key to .env.local to load garden animals.</p>
+            <p role="status">Add your API key to .env.local to load garden animals.</p>
           ) : animals.length === 0 ? (
-            <p>Loading animals...</p>
+            <p role="status">Loading animals...</p>
           ) : (
             <div className="animal-grid">
               {animals.map((animal) => (
@@ -165,18 +179,22 @@ function App() {
           )}
         </section>
 
-        <section className="shop" id="shop">
+        <section
+          className="shop"
+          id="shop"
+          aria-labelledby="shop-title"
+        >
           <img
             src="https://images.unsplash.com/photo-1487530811176-3780de880c2d?auto=format&fit=crop&w=1200&q=85"
             alt="Flowers in a florist shop"
           />
           <div>
-            <h2>Visit Our Shop</h2>
-            <p>
+            <h2 id="shop-title">Visit Our Shop</h2>
+            <address>
               123 Flower Street<br />
               Garden District<br />
               Bloomtown, BT 45678
-            </p>
+            </address>
             <p>
               Open Monday to Saturday<br />
               9:00 AM – 6:00 PM
